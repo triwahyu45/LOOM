@@ -27,6 +27,7 @@ Decompiles H.264 `yuv420p` MP4s into layered, editable SVG + JSON scene graphs (
   - `restyle <pack> --layer <shot_id/layer_id> --fill <#rrggbb> -o <out_pack> [--overwrite]`
   - `inspect <pack> [--reference <input.mp4>] [--port 0]`
   - **Self-contained pure-vector v5 mode:** `python -B scripts/loom/vector_v5.py encode <input.mp4> --out-dir <out> [--start 0 --end N] [--k 64] [--mp4]` and standalone zero-reference replay `python -B scripts/loom/vector_v5.py render <out>/vector_v5.ir.zst --hashes <out>/hashes.json [--out-mp4 <replay.mp4>]`.
+  - **Compact self-contained LMV6 mode (2.95× smaller than v5, same/better quality):** `python -B scripts/loom/vector_v6.py encode <input.mp4> --out-dir <out> [--start 0 --end N] [--k 64] [--zstd-level 19] [--mp4] [--cmp-mp4]` and standalone zero-reference replay `python -B scripts/loom/vector_v6.py render <out>/vector_v6.ir.zst --hashes <out>/hashes_v6.json [--out-mp4 <replay.mp4>]`.
 - **Core contract:** `loom/1` separates **T0** (container/frame SHA-256 tables), **T1** (shots + real H.264 MVs), **T2** (SVG/JSON editable layers), and **T3** (`loom-residual/1` zstd-3 modulo-256 deltas). Exactness is verified strictly on active native `yuv420p` planes via pinned `loom-cpu/1.0`.
 
 ## Proven Fast-Path Workflows
@@ -57,11 +58,11 @@ python -B -m unittest discover -s tests -v
 ```
 Expected: **10/10 PASS** (covers fixture determinism, VFR/B-frame wrappers, modulo-256 delta vectors, full exact reconstruction, residual byte corruption, index length tamper, compound hole retention, restyle invalidation, truncated stream, and timestamp swap).
 
-### 5. Self-Contained Pure-Vector v5 Mode (Zero Residual, Anti-Glitch)
-Use when you need high-fidelity pure-vector output (`~31 dB`, `100%` saturation retention, minimal flicker) serialized as a standalone binary IR with zero source video needed to replay:
+### 5. Self-Contained Pure-Vector v5 & Compact LMV6 Modes (Zero Residual)
+Use `vector_v5.py` when you need explicit drawable polygon/stroke ops, or `vector_v6.py` (`temporal-XOR + zstd L19`) when you want **2.95× smaller archival IR** (`16.14 MB` vs `47.65 MB` at 120f `720p`) with identical/higher quality (`30.40 dB`, `0.8898` SSIM, `100.3%` sat) and fast standalone replay:
 ```sh
-python -B scripts/loom/vector_v5.py encode <input.mp4> --out-dir <out> --start 0 --end 120 --k 64 --mp4
-python -B scripts/loom/vector_v5.py render <out>/vector_v5.ir.zst --hashes <out>/hashes.json
+python -B scripts/loom/vector_v6.py encode <input.mp4> --out-dir <out> --start 0 --end 120 --k 64 --mp4
+python -B scripts/loom/vector_v6.py render <out>/vector_v6.ir.zst --hashes <out>/hashes_v6.json
 ```
 
 ## Dead-Ends, Pitfalls & Verified Fixes
@@ -76,6 +77,8 @@ python -B scripts/loom/vector_v5.py render <out>/vector_v5.ir.zst --hashes <out>
 8. **Per-frame `k-means` with `mean` BGR or rotating seed** -> Boiling flicker (`6.703`) and desaturated highlights (`-5.86` on `S>80`) -> Lock `K=64` Lab palette once per hard-cut shot (fixed `seed=0`), exclude top-25% Sobel edge pixels during fitting, take per-cluster `median` BGR, and apply temporal hysteresis (`margin_sq=80.0`).
 9. **Saving only palette + polygon counts in `.json.zst`** -> NOT self-contained (cannot replay without source MP4) -> Serialize every drawable op into binary delta-encoded `.ir.zst` and prove `sha256(render(IR)) == sha256(direct)` with zero reference video access.
 10. **Accumulating 1,000+ stacked frames in RAM** -> OOM/swap risk on laptops -> Use 2-pass streaming (`320×180` shot detection first, then one shot at a time piped straight to FFmpeg and `zstd.stream_writer`).
+11. **Dropping 1px `OP_LINE` ops to shrink `LMV5` IR** -> Outer `RETR_CCOMP` contours skip holes and 1px strokes, crashing PSNR (`30.23 → 21.51 dB`) -> Use `vector_v6.py` (`temporal-XOR` label-plane + `zstd L19`) instead, achieving `2.95×` smaller IR (`16.14 MB` vs `47.65 MB`) with higher PSNR/SSIM.
+12. **Sibling `loom/inspect.py` shadowing stdlib `inspect`** -> Direct `python scripts/loom/vector_v5.py` fails on `import numpy` -> Pop `_self_dir` from `sys.path` before importing `cv2`/`numpy`.
 
 ## Token-Saving Shortcuts
 

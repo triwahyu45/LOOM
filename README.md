@@ -32,6 +32,7 @@ python -B scripts/loom/vector_v5.py render out/vector_v5.ir.zst --hashes out/has
 | Pure-Vector `v2` (per-frame `k=14`) | 20.10 dB | — | — | 6.703 | — | — |
 | Pure-Vector `v4` (`640×360` `k=48`) | 30.99 dB | 0.8856 | — | 0.863 | non-standalone | — |
 | **Pure-Vector `v5` (`1280×720` `k=64`)** | **30.39 dB** | **0.8854** | **99.7%** | **0.701** | **47.65 MB** | **120/120 SHA-256** |
+| **Compact `v6` (`LMV6` `temporal-XOR`, `k=64`)** | **30.40 dB** | **0.8898** | **100.3%** | **0.912** | **16.14 MB** | **120/120 SHA-256 (3.3s)** |
 | **Full 1,085f `v5`** | **31.22 dB** | **0.8745** | **100.0%** | **0.583** | **555.84 MB** | streaming low-RAM |
 | Exact (`T3` residual, 120f) | ∞ | 1.0000 | 100.0% | ref | 137.49 MB | `max_err=0` |
 

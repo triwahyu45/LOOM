@@ -75,3 +75,17 @@ Measured on real 1080p→720p footage (same codec/CRF, `y>=70` HUD excluded for 
 - **Quality:** `mean_psnr_db = 31.22 dB` (min `27.79`, max `42.98`), `mean_ssim = 0.8745`, **`sat_retention_pct = 100.0%`** (`87.8 / 87.8`), **`flicker_index = 0.583`**.
 - **Output MP4 sizes:** `33.00 MB` (`1280×720` + audio, down from `39.06 MB` in `v2`) | `58.75 MB` (`1280×1440` A/B + audio).
 - **Intra-only vector IR:** `119,367,938` ops (`avg 110,016.5 ops/frame`), `555.84 MB` zstd L6 (`2,417.81 MB` raw). Note: intra-only stores every frame's full op list; temporal op-diff/dedup per shot is the recommended next step for compact archival IR.
+
+## 5. Compact `LMV6` Compression Sweep (120f `f0780:0900`, `1280×720`)
+
+| Variant | IR (`.ir.zst`) | Ratio vs `v5` | Mean PSNR | Mean SSIM | Sat Retention | Proof / Notes |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `v5` (`LMV5`, contour ops + zstd L6) | `47.65 MB` | `1.00×` | `30.39 dB` | `0.8854` | `99.7%` | `120/120 SHA-256 EXACT` |
+| `v5_compact` (lossless zigzag delta + zstd L15) | `36.90 MB` | `1.29×` | `30.23 dB` | `0.8866` | `100.0%` | `132.48 MB` raw (`-36.6%`) |
+| `v6_nodust` (`drop_dots=True`, `min_area=2`) | `14.96 MB` | `3.19×` | `21.51 dB` | `0.7478` | `94.4%` | **Rejected** (`-8.7 dB` hole/stroke loss) |
+| **`v6` (`LMV6` `K=64`, `margin_sq=80`, `temporal-XOR + zstd L19`)** | **`16.14 MB`** | **`2.95×`** | **`30.40 dB`** | **`0.8898`** | **`100.3%`** | **`120/120 SHA-256 EXACT` (`3.3s` decode)** |
+| `v6` (`K=64`, `margin_sq=160`, `temporal-XOR + zstd L19`) | `14.74 MB` | `3.23×` | `29.93 dB` | `0.8699` | `100.4%` | Higher flicker (`1.158` vs `0.912`) |
+| `v6` (`K=64`, `margin_sq=240`, `temporal-XOR + zstd L19`) | `13.92 MB` | `3.42×` | `29.55 dB` | `0.8570` | `100.4%` | Higher flicker (`1.329` vs `0.912`) |
+
+- `temporal-XOR` consistently beat `mod_delta` (`16.14` vs `16.28 MB`) and `mod_delta_row` (`16.63 MB`) at `zstd L19`.
+- Playable outputs (120f): `4.07 MB` (`only_code` MP4) and `6.37 MB` (`ref_vs_code` A/B MP4).

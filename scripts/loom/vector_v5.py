@@ -86,9 +86,10 @@ def fit_shot_palette(frames_bgr: list[np.ndarray], k: int = 64, max_samples: int
     all_lab = np.vstack(lab_chunks)
     all_bgr = np.vstack(bgr_chunks)
     if len(all_lab) > max_samples:
-        step = max(1, len(all_lab) // max_samples)
-        all_lab = all_lab[::step][:max_samples]
-        all_bgr = all_bgr[::step][:max_samples]
+        rng = np.random.default_rng(0)
+        pick = rng.choice(len(all_lab), size=max_samples, replace=False)
+        all_lab = all_lab[pick]
+        all_bgr = all_bgr[pick]
 
     pts_lab = all_lab.astype(np.float32)
     unique_count = len(np.unique(all_bgr, axis=0)) if len(all_bgr) <= 4096 else k
@@ -121,17 +122,19 @@ def assign_with_hysteresis(
 ) -> np.ndarray:
     """Assign each pixel to nearest palette entry, keeping prev_labels unless delta beats margin."""
     pts = lab_f.reshape(-1, 3).astype(np.float32)
+    c_norm2 = np.sum(centers_lab * centers_lab, axis=1)
     n = pts.shape[0]
     out = np.empty(n, dtype=np.uint8)
     chunk = 65536
     for i0 in range(0, n, chunk):
         i1 = min(n, i0 + chunk)
-        d2 = np.sum((pts[i0:i1, None, :] - centers_lab[None, :, :]) ** 2, axis=2)
-        best = np.argmin(d2, axis=1).astype(np.uint8)
+        p = pts[i0:i1]
+        d_rel = c_norm2[None, :] - 2.0 * (p @ centers_lab.T)
+        best = np.argmin(d_rel, axis=1).astype(np.uint8)
         if prev_labels is not None:
             pv = np.minimum(prev_labels[i0:i1], len(centers_lab) - 1)
             idx_r = np.arange(i1 - i0)
-            switch = (d2[idx_r, pv] - d2[idx_r, best]) > margin_sq
+            switch = (d_rel[idx_r, pv] - d_rel[idx_r, best]) > margin_sq
             out[i0:i1] = np.where(switch, best, pv)
         else:
             out[i0:i1] = best
