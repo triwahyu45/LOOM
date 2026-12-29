@@ -128,7 +128,7 @@ def encode_video_v6(
             stdin=subprocess.PIPE,
         )
 
-    cctx = zstd.ZstdCompressor(level=zstd_level)
+    cctx = zstd.ZstdCompressor(level=zstd_level, threads=-1)
     raw_bytes = 0
     psnrs: list[float] = []
     sats_ref: list[float] = []

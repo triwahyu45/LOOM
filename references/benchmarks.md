@@ -89,3 +89,9 @@ Measured on real 1080p→720p footage (same codec/CRF, `y>=70` HUD excluded for 
 
 - `temporal-XOR` consistently beat `mod_delta` (`16.14` vs `16.28 MB`) and `mod_delta_row` (`16.63 MB`) at `zstd L19`.
 - Playable outputs (120f): `4.07 MB` (`only_code` MP4) and `6.37 MB` (`ref_vs_code` A/B MP4).
+
+### Full 1,085-Frame Run (`45.254 s`, 117 shots, `vector_v6.py`, `zstd L12`, multi-threaded)
+
+- **IR size:** **`555.84 MB` (`v5`) → `152.12 MB` (`v6`)** (**`3.65×` smaller / `-72.6%`!**), `953.64 MB` raw (vs `2,417.81 MB` in `v5`).
+- **Quality:** `mean_psnr_db = 31.28 dB` (min `27.77`, max `44.78`), **`sat_retention_pct = 100.6%`**.
+- **Standalone zero-reference proof:** **`1085 / 1085` SHA-256 EXACT** decoded in **`17.55 s`** (`442.9 s` encode).
