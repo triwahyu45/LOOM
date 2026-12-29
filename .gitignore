@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.log
+*.mp4
+*.loomplanes
+*.ir.zst
+.env*
+demo/
+demo-pack/

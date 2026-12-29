@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>LOOM Inspector — 7-Mode IR Viewer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">LOOM</span>
+        <span class="pack-meta" id="packMeta">Loading pack…</span>
+      </div>
+      <div class="status-pills">
+        <span class="pill pill-muted" id="exactBadge">UNVERIFIED</span>
+        <span class="pill pill-muted" id="refBadge">NO REF</span>
+      </div>
+    </header>
+
+    <nav class="mode-bar" aria-label="Inspection modes" id="modeBar">
+      <button type="button" class="mode-btn" data-mode="ref" title="Original/Ref independent decode">
+        <span class="mode-key">1</span><span>Ref</span>
+      </button>
+      <button type="button" class="mode-btn active" data-mode="layers" title="Tier-2 Layers (Vector/SVG)">
+        <span class="mode-key">2</span><span>Layers</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="mvs" title="Real H.264 Motion Vectors">
+        <span class="mode-key">3</span><span>MVs</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="residual" title="Signed Residual ×16 (neutral gray)">
+        <span class="mode-key">4</span><span>Res ×16</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="exact" title="Full Exact (CPU verified native bytes)">
+        <span class="mode-key">5</span><span>Exact</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="diff" title="Diff Heatmap (abs native error)">
+        <span class="mode-key">6</span><span>Diff</span>
+      </button>
+      <button type="button" class="mode-btn" data-mode="wire" title="Wireframe (IDs, z, bboxes, holes)">
+        <span class="mode-key">7</span><span>Wire</span>
+      </button>
+    </nav>
+
+    <main class="workspace">
+      <section class="stage-col">
+        <div class="stage" id="stage">
+          <canvas id="mainCanvas" width="1280" height="720"></canvas>
+          <div class="wipe-handle" id="wipeHandle" hidden aria-hidden="true">
+            <div class="wipe-knob">⇔</div>
+          </div>
+          <div class="stage-badge stage-badge-tl" id="stageBadgeL">Tier-2 Layers</div>
+          <div class="stage-badge stage-badge-tr" id="stageBadgeR" hidden></div>
+          <div class="stage-notice" id="stageNotice" hidden></div>
+        </div>
+
+        <div class="legend-bar" id="legendBar">
+          <div class="legend-content" id="legendContent">
+            <span class="legend-hint">Scroll/pinch to zoom · Drag to pan · Space to play</span>
+          </div>
+          <div class="legend-actions">
+            <label class="toggle-chip" title="Draw interactive SVG vector outline overlay on Layers mode">
+              <input type="checkbox" id="vectorOverlayToggle">
+              <span>Vector SVG</span>
+            </label>
+            <label class="toggle-chip" title="Overlay estimated flow legend note on MV mode" id="flowToggleWrap" hidden>
+              <input type="checkbox" id="flowToggle">
+              <span>Est. Flow</span>
+            </label>
+            <button type="button" class="btn-chip" id="resetZoomBtn" title="Reset zoom & pan (R)">100%</button>
+          </div>
+        </div>
+
+        <div class="transport">
+          <div class="transport-row">
+            <button type="button" class="t-btn" id="prevShotBtn" title="Previous shot ([)">&lt; Shot</button>
+            <button type="button" class="t-btn" id="prevFrameBtn" title="Step -1 frame (←)">-1f</button>
+            <button type="button" class="t-btn t-btn-primary" id="playBtn" title="Play/Pause (Space)">Play</button>
+            <button type="button" class="t-btn" id="nextFrameBtn" title="Step +1 frame (→)">+1f</button>
+            <button type="button" class="t-btn" id="nextShotBtn" title="Next shot (])">Shot &gt;</button>
+            <span class="frame-readout" id="frameReadout">f0 · 0/0</span>
+            <select id="speedSelect" class="t-select" aria-label="Playback speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+            </select>
+          </div>
+
+          <input type="range" id="scrubber" class="scrubber" min="0" max="0" value="0" aria-label="Frame scrubber">
+
+          <div class="wipe-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="wipeToggle">
+              <span>A/B Wipe</span>
+            </label>
+            <select id="compareModeSelect" class="t-select" aria-label="Right side comparison mode">
+              <option value="ref">vs Ref</option>
+              <option value="layers">vs Layers</option>
+              <option value="mvs">vs MVs</option>
+              <option value="residual">vs Res ×16</option>
+              <option value="exact">vs Exact</option>
+              <option value="diff">vs Diff</option>
+              <option value="wire">vs Wire</option>
+            </select>
+            <input type="range" id="wipeSlider" class="wipe-slider" min="0" max="100" value="50" aria-label="A/B split position" disabled>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar" id="sidebar">
+        <section class="panel">
+          <div class="panel-head">Telemetry</div>
+          <div class="metrics-grid" id="metricsGrid">
+            <div class="m-cell"><span class="m-lbl">Ordinal</span><span class="m-val" id="mOrd">—</span></div>
+            <div class="m-cell"><span class="m-lbl">PTS</span><span class="m-val" id="mPts">—</span></div>
+            <div class="m-cell"><span class="m-lbl">Type</span><span class="m-val" id="mType">—</span></div>
+            <div class="m-cell"><span class="m-lbl">Shot</span><span class="m-val" id="mShot">—</span></div>
+            <div class="m-cell"><span class="m-lbl">PSNR (dB)</span><span class="m-val" id="mPsnr">—</span></div>
+            <div class="m-cell"><span class="m-lbl">SSIM</span><span class="m-val" id="mSsim">—</span></div>
+            <div class="m-cell"><span class="m-lbl">max_err</span><span class="m-val" id="mMaxErr">—</span></div>
+            <div class="m-cell"><span class="m-lbl">R/(M+R)</span><span class="m-val" id="mRShare">—</span></div>
+          </div>
+          <div class="storage-note" id="storageNote">Storage share only — not % explained.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">Shots</div>
+          <div class="shots-list" id="shotsList"></div>
+        </section>
+
+        <section class="panel panel-grow">
+          <div class="panel-head">
+            <span>Layers</span>
+            <button type="button" class="link-btn" id="resetLayersBtn">Show all</button>
+          </div>
+          <div class="layers-list" id="layersList">
+            <div class="empty-hint">Select a frame to inspect shot layers.</div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
