@@ -100,3 +100,7 @@ python -B scripts/loom/vector_v6.py render <out>/vector_v6.ir.zst --hashes <out>
 
 ## Feedback & Learning (Opt-In)
 - **Private feedback (opt-in):** Missing/outdated `~/.config/arsenal/feedback.json` means **off**; never interrupt work or send raw prompts, transcripts, files, IDs, or telemetry. Only when the user explicitly reports a skill issue/improvement while opted in, run `python -B ~/.config/arsenal/report_feedback.py --skill LOOM --kind correction|bug|feature|learning --title "..." --summary "..." [--fix "..."] --submit` (revoke with `--consent off`).
+
+## Auto-Fix First
+
+- **Auto-fix first:** When hitting solvable local blockers (GPU/WebGPU/headless fallback flags like `--use-angle=swiftshader`, Windows DPI `device_scale_factor=1`, `EPERM` lock retry, stale sync/lock drift, missing venv path), diagnose, fix, and verify automatically before reporting — never stop to ask back. (Still never bypass auth/anti-bot/security checks or run destructive/paid actions without consent.)
