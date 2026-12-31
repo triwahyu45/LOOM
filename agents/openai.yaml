@@ -1,0 +1,4 @@
+interface:
+  display_name: "LOOM"
+  short_description: "Decompile H.264 MP4s into SVG+JSON with bit-exact proof."
+  brand_color: "#E84B36"
