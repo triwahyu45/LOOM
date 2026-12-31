@@ -1,21 +1,24 @@
 {
-  "skill": "loom",
-  "version": "1.0.0",
-  "tests": [
+  "skill_name": "loom",
+  "version": "1.0",
+  "evals": [
     {
       "id": 1,
       "type": "positive",
-      "prompt": "Decompile this H.264 yuv420p MP4 into editable SVG+JSON layers and extract real codec motion vectors."
+      "prompt": "Decompile this H.264 yuv420p MP4 into editable SVG+JSON layers and extract real codec motion vectors.",
+      "expected_trigger": "loom"
     },
     {
       "id": 2,
       "type": "positive",
-      "prompt": "Prove bit-exact max_err=0 frame reconstruction from a Loom scene graph with zstd modulo-256 residual."
+      "prompt": "Prove bit-exact max_err=0 frame reconstruction from a Loom scene graph with zstd modulo-256 residual.",
+      "expected_trigger": "loom"
     },
     {
       "id": 3,
       "type": "positive",
-      "prompt": "Measure honest vector-vs-residual fidelity ratio R/(M+R) and serve the 7-mode loopback inspector."
+      "prompt": "Measure honest vector-vs-residual fidelity ratio R/(M+R) and serve the 7-mode loopback inspector.",
+      "expected_trigger": "loom"
     },
     {
       "id": 4,
