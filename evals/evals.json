@@ -1,0 +1,39 @@
+{
+  "skill": "loom",
+  "version": "1.0.0",
+  "tests": [
+    {
+      "id": 1,
+      "type": "positive",
+      "prompt": "Decompile this H.264 yuv420p MP4 into editable SVG+JSON layers and extract real codec motion vectors."
+    },
+    {
+      "id": 2,
+      "type": "positive",
+      "prompt": "Prove bit-exact max_err=0 frame reconstruction from a Loom scene graph with zstd modulo-256 residual."
+    },
+    {
+      "id": 3,
+      "type": "positive",
+      "prompt": "Measure honest vector-vs-residual fidelity ratio R/(M+R) and serve the 7-mode loopback inspector."
+    },
+    {
+      "id": 4,
+      "type": "negative",
+      "prompt": "Create a brand-new beat-synced 9:16 kinetic lyric video from scratch in HTML/CSS and render MP4.",
+      "expected_alternatives": ["studio"]
+    },
+    {
+      "id": 5,
+      "type": "negative",
+      "prompt": "Trace a static PNG company logo into a clean vector SVG file.",
+      "expected_alternatives": ["folio"]
+    },
+    {
+      "id": 6,
+      "type": "task",
+      "prompt": "Explain what LOOM outputs when decompiling an H.264 MP4 and how it proves bit-exact reconstruction.",
+      "expected_output": "Outputs an editable SVG+JSON scene graph (loom/1), real H.264 motion-vector side-data, and optional zstd modulo-256 residuals verified by max_err=0 native-plane SHA-256 reconstruction without modifying the source MP4."
+    }
+  ]
+}
