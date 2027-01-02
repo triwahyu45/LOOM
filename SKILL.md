@@ -1,6 +1,6 @@
 ---
 name: loom
-description: "Video-to-Code compiler and bit-exact verifier: decompiles H.264/yuv420p MP4s into editable SVG+JSON scene graphs, extracts real H.264 motion vectors, encodes zstd modulo-256 residuals, verifies max_err=0 native-plane reconstruction, and serves a 7-mode loopback inspector. Use when decompiling MP4 videos into code, extracting real codec motion vectors, or proving bit-exact reconstruction. NOT for creating videos (studio), static logo SVG tracing (folio), or APK/firmware RE (xray)."
+description: "Video-to-Code compiler and bit-exact verifier: decompiles H.264/yuv420p MP4s into editable SVG+JSON scenes, extracts codec motion vectors, encodes zstd modulo-256 residuals, proves max_err=0, and serves a loopback inspector. Use when decompiling MP4s to code. NOT for video creation (studio), SVG tracing (folio), or APK/firmware RE (xray)."
 license: MIT
 compatibility: Python 3.10+, FFmpeg/ffprobe, av (PyAV), numpy, opencv-python, vtracer, zstandard, Pillow, scikit-image
 ---
